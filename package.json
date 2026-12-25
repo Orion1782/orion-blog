@@ -1,0 +1,18 @@
+{
+  "name": "orionli-blog",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node src/build.mjs"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true,
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "6.0.0",
+    "markdown-it": "15.2.1",
+    "sharp": "0.35.6",
+    "yaml": "2.9.1"
+  }
+}

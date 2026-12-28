@@ -27,8 +27,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: content/episodes.json
-          key: podcast-feed-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: podcast-feed-
+          key: apple-episodes-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: apple-episodes-
       - name: Refresh episodes or use the most recent saved list
         run: python3 src/episodes.py || echo "::warning::Using saved podcast episodes"
       - run: npm run build

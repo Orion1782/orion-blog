@@ -1,21 +1,21 @@
 export const copy = {
   en: {
     language: 'English', prefix: '', home: 'Home', about: 'About Me',
-    podcast: 'Podcast', latest: 'Latest episodes', linkedin: 'Find me on LinkedIn',
+    podcast: 'Podcast', latest: 'Latest episodes', more: 'read more',
     introduction: `Hello everyone, welcome to the podcast "抓手 Handle"! I'll talk with my friends and myself, handling experience with thoughts, contemplating the meanings of self and society, and envisioning an alternative future.`,
     posts: 'Blog', back: 'Back to blog', portrait: 'Orion Jiahao Li holding dried leaves outdoors',
     skip: 'Skip to content', primary: 'Main navigation', languages: 'Site language',
   },
   'zh-Hant': {
     language: '繁體中文', prefix: 'zh-hant/', home: '首頁', about: '關於我',
-    podcast: '播客', latest: '最新單集', linkedin: '在 LinkedIn 上搜尋我',
+    podcast: '播客', latest: '最新單集', more: '閱讀全文',
     introduction: `大家好，歡迎來到「抓手Handle」。在這裡，我們用思想理論把握生活經驗，思考自我和社會的意義，想像一種不一樣的未來。`,
     posts: '網誌', back: '返回網誌', portrait: 'Orion Jiahao Li 在戶外手捧乾葉',
     skip: '跳至主要內容', primary: '主要導覽', languages: '網站語言',
   },
   'zh-Hans': {
     language: '简体中文', prefix: 'zh-hans/', home: '首页', about: '关于我',
-    podcast: '播客', latest: '最新单集', linkedin: '在 LinkedIn 上搜索我',
+    podcast: '播客', latest: '最新单集', more: '阅读全文',
     introduction: `大家好，欢迎来到「抓手Handle」。在这里，我们用思想理论把握生活经验，思考自我和社会的意义，想象一种不一样的未来。`,
     posts: '博客', back: '返回博客', portrait: 'Orion Jiahao Li 在户外手捧干叶',
     skip: '跳至主要内容', primary: '主导航', languages: '网站语言',
@@ -102,13 +102,13 @@ export function podcastPage(lang, root, episodes) {
     <h1>抓手 Handle</h1>
     <p>${escape(ui.introduction)}</p>
     <div class="platforms">
-      ${platforms.map(([icon, label, url]) => `<a href="${url}">
+      ${platforms.map(([icon, label, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">
         <img src="${artwork}${icon}.png" alt="" height="30">${label}</a>`).join('')}
     </div>
   </section>
   <section class="journal">
     <h2>${ui.latest}</h2>
-    <ul>${episodes.map(episode => `<li><a class="post-link" href="${escape(episode.url)}">
+    <ul>${episodes.map(episode => `<li><a class="post-link" href="${escape(episode.url)}" target="_blank" rel="noopener noreferrer">
       <span class="post-title" lang="zh">${escape(episode.title)}</span>
       ${publicationDate(episode.publishedAt, lang)}<span class="arrow" aria-hidden="true">↗</span>
     </a></li>`).join('')}</ul>

@@ -28,6 +28,16 @@ markdown.renderer.rules.fence = (tokens, index, options, env, self) => {
   return `<p lang="${env.uiLang}">${publicationDate(date, env.uiLang)}</p>\n`
 }
 
+markdown.renderer.rules.link_open = (tokens, index, options, env, self) => {
+  const link = tokens[index]
+  const url = new URL(link.attrGet('href'), 'https://orionli.blog/')
+  if (['http:', 'https:'].includes(url.protocol) && !['orionli.blog', 'www.orionli.blog'].includes(url.hostname)) {
+    link.attrSet('target', '_blank')
+    link.attrSet('rel', 'noopener noreferrer')
+  }
+  return self.renderToken(tokens, index, options)
+}
+
 markdown.renderer.rules.image = (tokens, index, options, env, self) => {
   const token = tokens[index]
   const source = token.attrGet('src')
@@ -56,6 +66,24 @@ for (const type of ['paragraph_open', 'heading_open']) {
   }
 }
 
+function excerpt(markdownText) {
+  const text = markdown.parse(markdownText, {})
+    .filter(token => token.type === 'inline')
+    .map(token => token.children.map(child => {
+      if (child.type === 'softbreak' || child.type === 'hardbreak') return ' '
+      return ['text', 'code_inline'].includes(child.type) ? child.content : ''
+    }).join(''))
+    .join(' ').replace(/\s+/g, ' ').trim()
+
+  // Count one Han character or one English word, including internal apostrophes and hyphens.
+  const units = /\p{Script=Han}|[\p{Script=Latin}\d]+(?:['’.-][\p{Script=Latin}\d]+)*/gu
+  let count = 0
+  for (const unit of text.matchAll(units)) {
+    if (++count === 45) return text.slice(0, unit.index + unit[0].length)
+  }
+  return text
+}
+
 async function readPost(slug) {
   const folder = join(postsFolder, slug)
   const path = join(folder, 'index.md')
@@ -68,7 +96,7 @@ async function readPost(slug) {
       || (post.draft !== undefined && typeof post.draft !== 'boolean')) {
     throw new Error(`${path}: check title, publishedAt, lang, subtitle, subtitleLang and draft against README.md`)
   }
-  return { ...post, slug, folder, photos: new Map() }
+  return { ...post, slug, folder, excerpt: excerpt(post.text), photos: new Map() }
 }
 
 async function writePage(lang, page, heading, body) {
@@ -81,7 +109,8 @@ function blogIndex(ui, posts, lang, root) {
   return `<section class="journal" aria-labelledby="blog"><h2 id="blog">${ui.posts}</h2>
     <ul>${posts.map(post => `<li><a class="post-link" href="${root}${ui.prefix}posts/${post.slug}/">
       <span class="post-title" lang="${post.lang === 'mul' ? 'en' : post.lang}">${escape(post.title)}</span>
-      ${publicationDate(post.publishedAt, lang)}<span class="arrow" aria-hidden="true">↗</span>
+      ${publicationDate(post.publishedAt, lang)}
+      <span class="excerpt"><span lang="${post.lang}">${escape(post.excerpt)}</span>... <span class="more">${ui.more}</span></span>
     </a></li>`).join('')}</ul></section>`
 }
 
@@ -126,7 +155,7 @@ for (const [lang, ui] of Object.entries(copy)) {
           <img src="${root}assets/podcast/cover.webp" width="62" height="62" alt="">
           抓手 Handle · ${ui.podcast}
         </a>
-        <a href="https://www.linkedin.com/search/results/people/?keywords=Orion%20Jiahao%20Li">${ui.linkedin}</a>
+        <a href="https://www.linkedin.com/in/li-jiahao-orion/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       </div>`)
 
   for (const post of posts) {

@@ -96,6 +96,9 @@ h1:lang(zh-Hans), h1:lang(zh-Hant) { letter-spacing: -.025em; }
   border-top: 1px solid var(--rule);
   text-decoration: none;
 }
+[aria-labelledby="blog"] .post-link { grid-template-columns: 1fr auto; }
+.excerpt { grid-column: 1 / -1; max-width: 45rem; overflow-wrap: anywhere; }
+.more { color: var(--accent); text-decoration: underline; white-space: nowrap; }
 .post-link:hover .post-title { color: var(--accent); text-decoration: underline; }
 .post-title { font-weight: 650; }
 time, .arrow, .back { color: var(--secondary); font-size: var(--small); }
@@ -124,6 +127,7 @@ time, .arrow, .back { color: var(--secondary); font-size: var(--small); }
   .profile { grid-template-columns: 1fr; }
   .portrait { width: min(55%, 11.5rem); }
   .post-link { grid-template-columns: minmax(0, 1fr) 1rem; }
+  [aria-labelledby="blog"] .post-link { grid-template-columns: 1fr; }
   .post-link time { grid-row: 2; }
   .arrow { grid-column: 2; grid-row: 1; }
 }

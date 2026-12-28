@@ -29,7 +29,7 @@ A timestamp needs `Z` for UTC or an offset such as `+08:00` for Hong Kong. Visit
 
 In a public repository, the source Markdown and uploaded originals are visible in GitHub, including drafts and any photo metadata. Use web-ready copies if you want to keep original photos or location metadata private. Draft posts are omitted from the generated website.
 
-Edit the English bio in `content/profile/about.md` and the Chinese versions in `about.zh-Hant.md` and `about.zh-Hans.md` in the same folder. GitHub Actions refreshes the three latest episodes from SoundOn daily and on deployment. To refresh locally, run `python3 src/episodes.py` before building.
+Edit the English bio in `content/profile/about.md` and the Chinese versions in `about.zh-Hant.md` and `about.zh-Hans.md` in the same folder. GitHub Actions refreshes the three latest episodes from Apple Podcasts daily and on deployment. To refresh locally, run `python3 src/episodes.py` before building.
 
 ## Preview on your Mac
 

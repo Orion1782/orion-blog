@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
 
 permissions:
   contents: read
@@ -22,6 +24,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: content/episodes.json
+          key: podcast-feed-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: podcast-feed-
+      - name: Refresh episodes or use the most recent saved list
+        run: python3 src/episodes.py || echo "::warning::Using saved podcast episodes"
       - run: npm run build
       - uses: actions/upload-pages-artifact@v4
         with:

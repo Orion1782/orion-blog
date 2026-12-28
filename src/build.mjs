@@ -1,9 +1,9 @@
-import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import MarkdownIt from 'markdown-it'
 import { parse } from 'yaml'
 import { photoExtension, publishPhoto } from './images.mjs'
-import { assetPath, copy, escape, layout, profile, publicationDate } from './site.mjs'
+import { assetPath, copy, escape, layout, podcastPage, profile, publicationDate } from './site.mjs'
 
 const output = 'dist'
 const postsFolder = 'content/posts'
@@ -85,10 +85,7 @@ function blogIndex(ui, posts, lang, root) {
     </a></li>`).join('')}</ul></section>`
 }
 
-const bioPath = 'content/profile/about.md'
-const bio = readMarkdown(await readFile(bioPath, 'utf8'), bioPath)
-if (!languages.includes(bio.lang)) throw new Error(`${bioPath}: set a supported lang`)
-const bioHTML = markdown.render(bio.text, { lang: bio.lang, photos: new Map(), slug: bioPath })
+const episodes = JSON.parse(await readFile('content/episodes.json', 'utf8'))
 
 const entries = await readdir(postsFolder, { withFileTypes: true })
 const posts = (await Promise.all(entries.filter(entry => entry.isDirectory()).map(entry => readPost(entry.name))))
@@ -99,6 +96,7 @@ await rm(output, { recursive: true, force: true })
 const assets = join(output, 'assets')
 const portrait = await publishPhoto('content/profile/orion.webp', join(assets, 'profile'))
 await Promise.all([
+  cp('content/podcast', join(assets, 'podcast'), { recursive: true }),
   copyFile('src/site.css', join(assets, 'site.css')),
   copyFile('src/dates.js', join(assets, 'dates.js')),
   copyFile('node_modules/@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2', join(assets, 'source-sans-3.woff2')),
@@ -115,8 +113,21 @@ for (const post of posts) {
 
 for (const [lang, ui] of Object.entries(copy)) {
   await writePage(lang, '', '', root => profile({ lang, root, portrait }) + blogIndex(ui, posts, lang, root))
+  await writePage(lang, 'podcast/', ui.podcast, root => podcastPage(lang, root, episodes))
+
+  const bioPath = lang === 'en' ? 'content/profile/about.md' : `content/profile/about.${lang}.md`
+  const bio = readMarkdown(await readFile(bioPath, 'utf8'), bioPath)
+  if (bio.lang !== lang) throw new Error(`${bioPath}: expected lang ${lang}`)
+  const bioHTML = markdown.render(bio.text, { lang, photos: new Map(), slug: bioPath })
   await writePage(lang, 'about/', ui.about, root => profile({ lang, root, portrait, about: true })
-    + (bioHTML ? `<div class="bio prose" lang="${bio.lang}">${bioHTML}</div>` : ''))
+    + `<div class="bio prose">${bioHTML}</div>
+      <div class="profile-links">
+        <a href="${root}${ui.prefix}podcast/">
+          <img src="${root}assets/podcast/cover.webp" width="62" height="62" alt="">
+          抓手 Handle · ${ui.podcast}
+        </a>
+        <a href="https://www.linkedin.com/search/results/people/?keywords=Orion%20Jiahao%20Li">${ui.linkedin}</a>
+      </div>`)
 
   for (const post of posts) {
     await writePage(lang, `posts/${post.slug}/`, post.title, root => `

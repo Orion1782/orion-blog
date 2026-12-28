@@ -1,6 +1,6 @@
 # Orion Jiahao Li
 
-A static blog with English, Traditional Chinese, and Simplified Chinese navigation. All three versions use the same source posts and About Me bio. The homepage lists posts by publication date and creates a link to each one.
+A static blog with English, Traditional Chinese, and Simplified Chinese navigation. All three versions share the same blog posts. The homepage lists posts by publication date and creates a link to each one.
 
 ## Publish or edit a post in GitHub
 
@@ -29,7 +29,7 @@ A timestamp needs `Z` for UTC or an offset such as `+08:00` for Hong Kong. Visit
 
 In a public repository, the source Markdown and uploaded originals are visible in GitHub, including drafts and any photo metadata. Use web-ready copies if you want to keep original photos or location metadata private. Draft posts are omitted from the generated website.
 
-To add or update the About Me bio, edit `content/profile/about.md`. Its `lang` field specifies the language of the bio, which appears as written in all three site versions.
+Edit the English bio in `content/profile/about.md` and the Chinese versions in `about.zh-Hant.md` and `about.zh-Hans.md` in the same folder. GitHub Actions refreshes the three latest episodes from SoundOn daily and on deployment. To refresh locally, run `python3 src/episodes.py` before building.
 
 ## Preview on your Mac
 

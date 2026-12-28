@@ -129,3 +129,22 @@ time, .arrow, .back { color: var(--secondary); font-size: var(--small); }
 }
 
 .bio { max-width: 43rem; border-top: 1px solid var(--rule); }
+
+.show { padding-block: 2rem clamp(2.5rem, 6vw, 4rem); }
+.banner { width: 100%; background: white; margin-bottom: 2rem; }
+.show p { max-width: 42rem; margin-block: 1.25rem 1.75rem; }
+.platforms, .profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  color: var(--accent);
+}
+.platforms a, .profile-links a { display: inline-flex; align-items: center; gap: .6rem; }
+.platforms img { height: 1.8rem; width: auto; border-radius: 50%; }
+.profile-links { margin-top: 1.75rem; }
+.profile-links img { border: 1px solid var(--rule); }
+@media (max-width: 36rem) {
+  .topbar { flex-direction: column; }
+  .platforms { flex-direction: column; align-items: flex-start; }
+}

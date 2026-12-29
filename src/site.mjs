@@ -98,6 +98,7 @@ ${alternatives}
 <meta property="og:title" content="${escape(pageTitle)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${canonical}">
+<link rel="icon" type="image/png" sizes="64x64" href="${root}favicon.png">
 <link rel="stylesheet" href="${root}assets/site.css">
 <script defer src="${root}assets/dates.js"></script>
 </head>
@@ -153,6 +154,7 @@ export function errorPage() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>404 · ${name}</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>

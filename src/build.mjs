@@ -127,6 +127,7 @@ await rm(output, { recursive: true, force: true })
 const assets = join(output, 'assets')
 const portrait = await publishPhoto('content/profile/orion.webp', join(assets, 'profile'))
 await Promise.all([
+  copyFile('content/profile/favicon.png', join(output, 'favicon.png')),
   cp('content/podcast', join(assets, 'podcast'), { recursive: true }),
   copyFile('src/site.css', join(assets, 'site.css')),
   copyFile('src/dates.js', join(assets, 'dates.js')),

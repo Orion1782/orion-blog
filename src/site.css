@@ -81,8 +81,9 @@ h1 {
   text-wrap: balance;
 }
 h1:lang(zh-Hans), h1:lang(zh-Hant) { letter-spacing: -.025em; }
-.email { display: inline-block; margin-top: 1.1rem; color: var(--accent); overflow-wrap: anywhere; }
-.profile-name { margin: 1rem 0 -1rem; font-weight: 600; }
+.invite { margin: 1.25rem 0 .25rem; }
+.email { display: inline-block; color: var(--accent); overflow-wrap: anywhere; }
+.profile-name { margin: 1rem 0 0; font-weight: 600; }
 .portrait { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 45%; }
 
 .journal h2 { margin: 0 0 .85rem; font-size: var(--text); font-weight: 650; }
@@ -152,3 +153,18 @@ time, .arrow, .back { color: var(--secondary); font-size: var(--small); }
   .topbar { flex-direction: column; }
   .platforms { flex-direction: column; align-items: flex-start; }
 }
+
+.linkedin-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: .16rem;
+  background: #0a66c2;
+  color: white;
+  font: bold 1.2rem/1 Arial, sans-serif;
+  letter-spacing: -.04em;
+}
+.missing { max-width: 38rem; padding-top: 14vh; }
+.missing nav { display: flex; gap: 1.5rem; margin-bottom: 3rem; font-size: var(--small); }
+.missing a { color: var(--accent); }

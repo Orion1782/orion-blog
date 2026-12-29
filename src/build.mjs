@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import MarkdownIt from 'markdown-it'
 import { parse } from 'yaml'
 import { photoExtension, publishPhoto } from './images.mjs'
-import { assetPath, copy, escape, layout, podcastPage, profile, publicationDate } from './site.mjs'
+import { assetPath, copy, errorPage, escape, layout, origin, podcastPage, profile, publicationDate } from './site.mjs'
 
 const output = 'dist'
 const postsFolder = 'content/posts'
@@ -99,10 +99,12 @@ async function readPost(slug) {
   return { ...post, slug, folder, excerpt: excerpt(post.text), photos: new Map() }
 }
 
-async function writePage(lang, page, heading, body) {
+const urls = []
+async function writePage(lang, page, heading, description, body) {
+  urls.push(origin + copy[lang].prefix + page)
   const folder = join(output, copy[lang].prefix, page)
   await mkdir(folder, { recursive: true })
-  await writeFile(join(folder, 'index.html'), layout({ lang, page, heading, body }))
+  await writeFile(join(folder, 'index.html'), layout({ lang, page, heading, description, body }))
 }
 
 function blogIndex(ui, posts, lang, root) {
@@ -141,25 +143,27 @@ for (const post of posts) {
 }
 
 for (const [lang, ui] of Object.entries(copy)) {
-  await writePage(lang, '', '', root => profile({ lang, root, portrait }) + blogIndex(ui, posts, lang, root))
-  await writePage(lang, 'podcast/', ui.podcast, root => podcastPage(lang, root, episodes))
+  await writePage(lang, '', '', ui.summary, root => profile({ lang, root, portrait }) + blogIndex(ui, posts, lang, root))
+  await writePage(lang, 'podcast/', ui.podcast + ' · 抓手 Handle', ui.introduction, root => podcastPage(lang, root, episodes))
 
   const bioPath = lang === 'en' ? 'content/profile/about.md' : `content/profile/about.${lang}.md`
   const bio = readMarkdown(await readFile(bioPath, 'utf8'), bioPath)
   if (bio.lang !== lang) throw new Error(`${bioPath}: expected lang ${lang}`)
   const bioHTML = markdown.render(bio.text, { lang, photos: new Map(), slug: bioPath })
-  await writePage(lang, 'about/', ui.about, root => profile({ lang, root, portrait, about: true })
+  await writePage(lang, 'about/', ui.about, ui.aboutSummary, root => profile({ lang, root, portrait, about: true })
     + `<div class="bio prose">${bioHTML}</div>
       <div class="profile-links">
         <a href="${root}${ui.prefix}podcast/">
           <img src="${root}assets/podcast/cover.webp" width="62" height="62" alt="">
           抓手 Handle · ${ui.podcast}
         </a>
-        <a href="https://www.linkedin.com/in/li-jiahao-orion/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://www.linkedin.com/in/li-jiahao-orion/" target="_blank" rel="noopener noreferrer">
+          <span class="linkedin-icon" aria-hidden="true">in</span>LinkedIn
+        </a>
       </div>`)
 
   for (const post of posts) {
-    await writePage(lang, `posts/${post.slug}/`, post.title, root => `
+    await writePage(lang, `posts/${post.slug}/`, post.title, post.excerpt || post.title, root => `
       <article class="article">
         <a class="back" href="${root}${ui.prefix}"><span aria-hidden="true">←</span> ${ui.back}</a>
         <header>
@@ -171,4 +175,11 @@ for (const [lang, ui] of Object.entries(copy)) {
       </article>`)
   }
 }
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(url => `  <url><loc>${escape(url)}</loc></url>`).join('\n')}
+</urlset>\n`
+await writeFile(join(output, 'sitemap.xml'), sitemap)
+await writeFile(join(output, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${origin}sitemap.xml\n`)
+await writeFile(join(output, '404.html'), errorPage())
 console.log(`Built ${posts.length} posts in ${Object.keys(copy).length} site languages.`)
